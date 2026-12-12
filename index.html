@@ -47,7 +47,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const ISLANDS=[
- {id:'main',name:'海湖主島',en:'Haihu Main Island',x:0,z:0,r:7,h:3.2,color:0x7ed491,tags:['靠海的學校','海豚吉祥物'],text:'海湖國小靠海而立，海豚是我們的吉祥物。從帆船校門啟航，經過孔子銅像，在雙語與獨輪車的榮耀中，航向更寬廣的世界。'},
+ {id:'main',name:'海湖主島',en:'Haihu Main Island',x:0,z:0,r:7,h:3.2,color:0x7ed491,tags:['靠海的學校','海豚吉祥物','綠樹與貓頭鷹'],text:'海湖國小靠海而立，海豚是我們的吉祥物。從帆船校門啟航，經過孔子銅像，在雙語與獨輪車的榮耀中，航向更寬廣的世界。校園裡有很多綠樹，還有貓頭鷹在樹上守護我們。'},
  {id:'sail',name:'帆船啟航島',en:'Sailboat Gate Island',x:-13,z:-7,r:4.6,h:2.4,color:0x8fd8a8,tags:['校門口帆船雕飾','啟航夢想'],text:'校門口的帆船雕飾，是每個海湖孩子每天進校門的第一個地標：揚起風帆，帶著好奇心出發，航向知識的海洋。'},
  {id:'confucius',name:'孔子智慧島',en:'Confucius Wisdom Island',x:12,z:-8,r:4.6,h:2.4,color:0xa8d8a8,tags:['孔子銅像','尊師重道'],text:'進入校門後，孔子銅像靜靜守護校園。提醒我們尊師重道、勤學好問，把品格放在學習的最前面。'},
  {id:'bilingual',name:'雙語飛翔島',en:'Bilingual Wings Island',x:-12,z:8,r:4.8,h:2.6,color:0x7fd4c1,tags:['雙語亮點學校','English'],text:'海湖是雙語亮點學校。孩子在中文與英文之間自在切換，用兩種語言看世界，也讓世界看見海湖。'},
@@ -104,6 +104,20 @@ function flag(g,x,z,c=0xe0654f,h=2.6){g.add(mesh(new THREE.CylinderGeometry(.05,
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(1.15,-.32);sh.lineTo(0,-.64);sh.closePath();
  const f=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide}));f.position.set(x+.05,h+.35,z);g.add(f);}
 function pathRing(g,r){const ring=mesh(new THREE.TorusGeometry(r*.62,.17,6,42),M(0xf5deb3,.9),0,.46,0);ring.rotation.x=Math.PI/2;ring.scale.z=.35;g.add(ring);}
+
+function owlMesh(s=1){const o=new THREE.Group();
+ const body=mesh(new THREE.SphereGeometry(.52*s,14,12),M(0x9a6b43,.7),0,.55*s,0);body.scale.y=1.25;o.add(body);
+ const belly=mesh(new THREE.SphereGeometry(.38*s,12,10),M(0xf3e2c7,.7),0,.42*s,.3*s);belly.scale.y=1.2;o.add(belly);
+ [-1,1].forEach(sgn=>{const eye=mesh(new THREE.SphereGeometry(.17*s,10,8),M(0xffffff,.4),sgn*.2*s,.92*s,.42*s);o.add(eye);
+  const pupil=mesh(new THREE.SphereGeometry(.085*s,8,8),M(0x1f2937,.3),sgn*.2*s,.92*s,.56*s);o.add(pupil);
+  const ear=mesh(new THREE.ConeGeometry(.14*s,.38*s,6),M(0x7c5230,.7),sgn*.34*s,1.32*s,0);ear.rotation.z=-sgn*.35;o.add(ear);
+  const wing=mesh(new THREE.SphereGeometry(.34*s,10,8),M(0x7c5230,.7),sgn*.5*s,.55*s,0);wing.scale.set(.45,1.25,.8);wing.rotation.z=sgn*.25;o.add(wing);});
+ const beak=mesh(new THREE.ConeGeometry(.11*s,.24*s,6),M(0xf5a623,.5),0,.74*s,.5*s);beak.rotation.x=Math.PI/2;o.add(beak);return o;}
+function bigTree(g,x,z,s=1){const t=new THREE.Group();
+ t.add(mesh(new THREE.CylinderGeometry(.32*s,.5*s,2.4*s,8),M(0x7c5230,.9),0,1.2*s,0));
+ [[0,3.4,0,1.7],[.95,2.7,.3,1.15],[-.95,2.8,-.2,1.2],[.2,2.6,.95,1.05],[-.3,2.7,-.95,1.05]].forEach(b=>{
+  t.add(mesh(new THREE.SphereGeometry(b[3]*s,12,10),M(0x2f9e5f,.85),b[0]*s,b[1]*s,b[2]*s));});
+ t.position.set(x,0,z);g.add(t);return t;}
 function makeIsland(d){
  const g=new THREE.Group();g.position.set(d.x,0,d.z);
  const top=mesh(new THREE.CylinderGeometry(d.r,d.r*.92,.85,9),M(d.color),0,0,0);top.userData.island=d;g.add(top);clickables.push(top);
@@ -111,7 +125,9 @@ function makeIsland(d){
  const rim=mesh(new THREE.TorusGeometry(d.r*.98,.14,8,40),M(0xfff3c4,.6),0,.42,0);rim.rotation.x=Math.PI/2;g.add(rim);
  pathRing(g,d.r);flowers(g,d.r,Math.round(d.r*5));waterfall(g,d.r*.72,d.r*.55,4.5+d.r*.35);flag(g,-d.r*.55,-d.r*.4,[0xe0654f,0x0284c7,0xf5c542,0x7c5cd6][d.name.length%4]);
  const lab=labelSprite(d.name);lab.position.y=5.6;g.add(lab);
- for(let i=0;i<Math.round(d.r);i++){const a=i*2.4+d.x;tree(g,Math.cos(a)*d.r*.72,Math.sin(a)*d.r*.72,.75+((i*37)%10)/22);}
+ for(let i=0;i<Math.round(d.r*2.2);i++){const a=i*2.4+d.x;tree(g,Math.cos(a)*d.r*.78,Math.sin(a)*d.r*.78,.7+((i*37)%10)/20);}
+ bigTree(g,d.r*.45,-d.r*.5,1.05);bigTree(g,-d.r*.62,d.r*.28,.85);
+ const owl=owlMesh(.95);owl.position.set(d.r*.45,4.35,-d.r*.5);owl.rotation.y=.6;g.add(owl);
  if(d.id==='main'){house(g,-1.8,-1,0xffffff,0x0284c7,1.5);house(g,2.1,.6,0xfff7e0,0xe0654f,1.15);const s=sailboat(g,1.05);s.position.set(0,.45,2.5);const dl=dolphinMesh(1.25);dl.position.set(3.4,1.5,-2.6);dl.rotation.z=.35;g.add(dl);}
  if(d.id==='sail'){const s=sailboat(g,1.7);s.position.y=.45;s.rotation.y=.5;}
  if(d.id==='confucius'){confucius(g);house(g,2.2,1.4,0xfff7e0,0x8a6d3b,.8);}
@@ -156,6 +172,11 @@ balloon.position.set(-24,13,-16);scene.add(balloon);
 const birds=[];
 for(let i=0;i<9;i++){const b=new THREE.Group();[-1,1].forEach(sgn=>{const w=mesh(new THREE.BoxGeometry(1.15,.08,.34),M(0xffffff,.6),sgn*.58,0,0);w.rotation.z=sgn*.45;b.add(w);});
  b.position.set((Math.random()-.5)*55,11+Math.random()*8,(Math.random()-.5)*55);scene.add(b);birds.push(b);}
+
+const flyingOwls=[];
+for(let i=0;i<5;i++){const o=owlMesh(1.15);o.position.set(-30+i*13,12+((i*7)%6),-14+i*6);
+ [-1,1].forEach(sgn=>{const w=mesh(new THREE.BoxGeometry(1.7,.09,.62),M(0x7c5230,.7),sgn*.95,.85,0);w.rotation.z=sgn*.4;o.add(w);});
+ scene.add(o);flyingOwls.push(o);}
 // hidden dolphins
 const spots=[[5.5,2.2,4],[-15,2.4,-3],[15,2.4,-4],[-8,2.6,12],[16,2.6,12],[3,2.4,18]];
 spots.forEach((p,i)=>{const d=dolphinMesh(.72);d.position.set(p[0],p[1],p[2]);d.rotation.y=i;d.userData.dolphin=true;d.traverse(o=>{o.userData.dolphinRoot=d;clickables.push(o);});scene.add(d);dolphins.push(d);});
@@ -201,6 +222,7 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  boats.forEach((b,i)=>{b.position.y=-13.6+Math.sin(t*1.1+i*1.7)*.28;b.rotation.z=Math.sin(t*.9+i)*.05;});
  balloon.position.y=13+Math.sin(t*.45)*1.1;balloon.position.x=-24+Math.sin(t*.12)*4;
  birds.forEach((b,i)=>{b.position.x+=.045+((i*7)%5)*.006;b.position.y+=Math.sin(t*3+i)*.012;if(b.position.x>42)b.position.x=-42;});
+ flyingOwls.forEach((o,i)=>{o.position.x+=.05+((i*3)%4)*.008;o.position.y+=Math.sin(t*2.2+i*1.4)*.02;o.rotation.y=Math.PI/2;if(o.position.x>44)o.position.x=-44;});
  target.lerp(goalTarget,.06);dist+=(goalDist-dist)*.06;applyCam();renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});

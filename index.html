@@ -84,7 +84,7 @@ function tree(g,x,z,s=1){const t=new THREE.Group();const kind=Math.abs(Math.roun
  t.add(mesh(new THREE.CylinderGeometry(.14*s,.22*s,1.1*s,7),M(0x7c4a21,.9),0,.55*s,0));
  if(kind===0){[[0,1.9,0,1.05],[.55,1.45,.2,.72],[-.55,1.5,-.15,.75]].forEach(b=>t.add(mesh(new THREE.SphereGeometry(b[3]*s,12,10),M(0x1f9d55,.85),b[0]*s,b[1]*s,b[2]*s)));}
  else if(kind===1){[0,1,2].forEach(i=>t.add(mesh(new THREE.ConeGeometry((1.05-i*.24)*s,1.25*s,9),M([0x147a4a,0x1c9457,0x27b364][i],.85),0,(1.35+i*.72)*s,0)));}
- else if(kind===2){[[0,1.95,0,1.1],[.6,1.55,.25,.78],[-.6,1.6,-.2,.8],[0,1.45,.6,.72]].forEach(b=>t.add(mesh(new THREE.SphereGeometry(b[3]*s,12,10),M(0xff9ec4,.8),b[0]*s,b[1]*s,b[2]*s))));}
+ else if(kind===2){[[0,1.95,0,1.1],[.6,1.55,.25,.78],[-.6,1.6,-.2,.8],[0,1.45,.6,.72]].forEach(b=>t.add(mesh(new THREE.SphereGeometry(b[3]*s,12,10),M(0xff9ec4,.8),b[0]*s,b[1]*s,b[2]*s)));}
  else{for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const leaf=mesh(new THREE.ConeGeometry(.3*s,1.9*s,6),M(0x22b573,.8),Math.cos(a)*.75*s,1.85*s,Math.sin(a)*.75*s);leaf.rotation.z=Math.cos(a)*1.05;leaf.rotation.x=-Math.sin(a)*1.05;t.add(leaf);}}
  t.position.set(x,.42,z);g.add(t);}
 function house(g,x,z,c=0xffffff,roof=0xe0654f,s=1){const h=new THREE.Group();h.add(mesh(new THREE.BoxGeometry(1.8*s,1.2*s,1.5*s),M(c),0,.6*s,0));const r=mesh(new THREE.ConeGeometry(1.55*s,.95*s,4),M(roof),0,1.65*s,0);r.rotation.y=Math.PI/4;h.add(r);h.position.set(x,0,z);g.add(h);}
